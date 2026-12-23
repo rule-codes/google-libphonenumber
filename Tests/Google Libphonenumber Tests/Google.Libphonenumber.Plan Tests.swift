@@ -11,7 +11,7 @@ import Testing
         #expect(Region.allCases.count == 245)
         #expect(Plan.all.count == 254)
         for region in Region.allCases {
-            #expect(region.plan.region == region)
+            #expect(Plan(region).region == region)
         }
     }
 

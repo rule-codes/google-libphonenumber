@@ -63,8 +63,7 @@ extension Google.Libphonenumber.Number {
                 nationalSignificantNumber: String(decoding: digits, as: UTF8.self)
             )
         } catch {
-            if case .length = error { throw .tooLong }
-            throw .number(error)
+            throw .tooLong
         }
         if let split {
             try self.init(result, extension: String(decoding: split.extension, as: UTF8.self))

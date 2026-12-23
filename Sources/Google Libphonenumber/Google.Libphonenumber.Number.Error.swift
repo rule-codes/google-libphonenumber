@@ -1,5 +1,3 @@
-public import ITU_T_E_164
-
 extension Google.Libphonenumber.Number {
 
     public enum Error: Swift::Error, Sendable, Hashable {
@@ -17,7 +15,5 @@ extension Google.Libphonenumber.Number {
         case tooLong
 
         case `extension`(String)
-
-        case number(ITU.T.E164.Number.Error)
     }
 }
