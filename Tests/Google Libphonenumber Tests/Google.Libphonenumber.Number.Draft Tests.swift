@@ -34,6 +34,19 @@ import Testing
         #expect(Self.typing("+1650", from: nil) == ["+", "+1", "+1 6", "+1 65", "+1 650"])
     }
 
+    @Test func `the region a number goes to is found from its country code`() {
+        func destination(_ text: String, from region: Google.Libphonenumber.Region?) -> Google.Libphonenumber.Region? {
+            var draft = Draft(from: region)
+            draft.append(text)
+            return draft.destination?.region
+        }
+        #expect(destination("+4", from: .nl) == nil)
+        #expect(destination("+44", from: .nl) == .gb)
+        #expect(destination("0044 20", from: .nl) == .gb)
+        #expect(destination("020", from: .nl) == .nl)
+        #expect(destination("020", from: nil) == nil)
+    }
+
     @Test func `a national prefix is kept or set apart as the plan says`() {
         #expect(Self.typing("0612345678", from: .nl).last == "06 12345678")
         #expect(Self.typing("612345678", from: .nl).last == "6 12345678")
