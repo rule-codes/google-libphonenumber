@@ -1,12 +1,13 @@
 extension Google.Libphonenumber.Pattern {
 
-    func match(_ digits: [UInt8], whole: Bool) -> Match? {
+    func match(_ digits: [UInt8], whole: Bool, isUnfinished: Bool = false) -> Match? {
         var pending = [State(instruction: 0, match: Match(end: 0, groups: Array(repeating: nil, count: groups)))]
         while var state = pending.popLast() {
             var isAlive = true
             while isAlive, state.instruction < program.count {
                 switch program[state.instruction] {
                 case .digit(let set):
+                    if isUnfinished, state.match.end == digits.count { return state.match.closed(at: digits.count) }
                     isAlive = state.match.end < digits.count && set.contains(digits[state.match.end])
                     state.match.end += 1
 
@@ -19,7 +20,7 @@ extension Google.Libphonenumber.Pattern {
                     state.instruction += distance - 1
 
                 case .open(let group):
-                    state.match.groups[group] = state.match.end..<state.match.end
+                    state.match.groups[group] = state.match.end..<(isUnfinished ? Int.max : state.match.end)
 
                 case .close(let group):
                     let start = state.match.groups[group]?.lowerBound ?? state.match.end

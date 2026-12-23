@@ -4,6 +4,8 @@ The numbering plans of the world, and what can be said of a telephone number wit
 
 Class: standard.
 
+`Google.Libphonenumber.Number.Draft` is a number while it is typed: it shows the digits in the groups of the same plans and keeps the place of the cursor.
+
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
 ## Install
