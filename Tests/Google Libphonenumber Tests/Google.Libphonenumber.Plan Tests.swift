@@ -52,7 +52,7 @@ import Testing
     }
 
     @Test func `the main region of a country code comes first`() throws {
-        let one = try #require(ITU.T.E164.Country.Code(1))
+        let one = try #require(ITU.T.E.`164`.Country.Code(1))
         let plans = Plan.plans(of: one)
         #expect(plans.count == 25)
         #expect(plans.first?.region == .us)
@@ -61,7 +61,7 @@ import Testing
     }
 
     @Test func `a code of no country has a plan without a region`() throws {
-        let code = try #require(ITU.T.E164.Country.Code(800))
+        let code = try #require(ITU.T.E.`164`.Country.Code(800))
         let plan = try #require(Plan(code))
         #expect(plan.region == nil)
         #expect(plan.descriptions[.tollFree]?.example?.number.description == "+80012345678")
@@ -69,7 +69,7 @@ import Testing
     }
 
     @Test func `an assigned code without data has no plan`() throws {
-        let code = try #require(ITU.T.E164.Country.Code(388))
+        let code = try #require(ITU.T.E.`164`.Country.Code(388))
         #expect(Plan(code) == nil)
         #expect(Plan.plans(of: code).isEmpty)
     }

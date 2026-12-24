@@ -13,7 +13,7 @@ extension Google.Libphonenumber.Plan {
                 fields[parts[0]] = parts[1]
             }
         }
-        guard let country = fields["country"].flatMap({ UInt16($0) }).flatMap(ITU.T.E164.Country.Code.init) else {
+        guard let country = fields["country"].flatMap({ UInt16($0) }).flatMap(ITU.T.E.`164`.Country.Code.init) else {
             preconditionFailure("The generated table holds a plan without a country code")
         }
         var descriptions: [Google.Libphonenumber.Kind: Description] = [:]
@@ -46,13 +46,13 @@ extension Google.Libphonenumber.Plan {
 
 extension Google.Libphonenumber.Plan.Description {
 
-    init(encoded text: Substring, country: ITU.T.E164.Country.Code) {
+    init(encoded text: Substring, country: ITU.T.E.`164`.Country.Code) {
         let parts = text.split(separator: ";", omittingEmptySubsequences: false)
         self.lengths = parts[0].split(separator: ",").compactMap { Int($0) }
         self.localLengths = parts[1].split(separator: ",").compactMap { Int($0) }
         self.pattern = Google.Libphonenumber.Pattern(table: parts[3])
-        do throws(ITU.T.E164.Number.Error) {
-            let number = try ITU.T.E164.Number(country: country, nationalSignificantNumber: parts[2])
+        do throws(ITU.T.E.`164`.Number.Error) {
+            let number = try ITU.T.E.`164`.Number(country: country, nationalSignificantNumber: parts[2])
             self.example = Google.Libphonenumber.Number(number)
         } catch {
             self.example = nil

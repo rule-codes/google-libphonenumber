@@ -6,7 +6,7 @@ extension Google.Libphonenumber {
 
         public let region: Google.Libphonenumber.Region?
 
-        public let country: ITU.T.E164.Country.Code
+        public let country: ITU.T.E.`164`.Country.Code
 
         public let isMain: Bool
 
@@ -40,8 +40,8 @@ extension Google.Libphonenumber.Plan {
 
     public static let all: [Self] = table.map(Self.init(encoded:))
 
-    static let rows: [ITU.T.E164.Country.Code: [Int]] = {
-        var result: [ITU.T.E164.Country.Code: [Int]] = [:]
+    static let rows: [ITU.T.E.`164`.Country.Code: [Int]] = {
+        var result: [ITU.T.E.`164`.Country.Code: [Int]] = [:]
         for (row, plan) in all.enumerated() {
             if plan.isMain {
                 result[plan.country, default: []].insert(row, at: 0)
@@ -56,12 +56,12 @@ extension Google.Libphonenumber.Plan {
         self = Self.all[region.row]
     }
 
-    public init?(_ country: ITU.T.E164.Country.Code) {
+    public init?(_ country: ITU.T.E.`164`.Country.Code) {
         guard let row = Self.rows[country]?.first else { return nil }
         self = Self.all[row]
     }
 
-    public static func plans(of country: ITU.T.E164.Country.Code) -> [Self] {
+    public static func plans(of country: ITU.T.E.`164`.Country.Code) -> [Self] {
         (rows[country] ?? []).map { all[$0] }
     }
 }

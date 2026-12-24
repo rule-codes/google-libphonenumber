@@ -16,7 +16,7 @@ import Testing
         ("+388123456", "+388 123456", "123456", "tel:+388-123456"),
     ])
     func `a number is written in each style`(e164: String, international: String, national: String, uri: String) throws {
-        let number = Number(try ITU.T.E164.Number(e164))
+        let number = Number(try ITU.T.E.`164`.Number(e164))
         #expect(number.formatted(.e164) == e164)
         #expect(number.formatted(.international) == international)
         #expect(number.formatted(.national) == national)
@@ -25,12 +25,12 @@ import Testing
     }
 
     @Test func `an extension is written the way the region does`() throws {
-        let dutch = try Number(ITU.T.E164.Number("+31201234567"), extension: "12")
+        let dutch = try Number(ITU.T.E.`164`.Number("+31201234567"), extension: "12")
         #expect(dutch.formatted(.national) == "020 123 4567 ext. 12")
         #expect(dutch.formatted(.international) == "+31 20 123 4567 ext. 12")
         #expect(dutch.formatted(.e164) == "+31201234567")
         #expect(dutch.uri.description == "tel:+31-20-123-4567;ext=12")
-        let british = try Number(ITU.T.E164.Number("+442070313000"), extension: "12")
+        let british = try Number(ITU.T.E.`164`.Number("+442070313000"), extension: "12")
         #expect(british.formatted(.national) == "020 7031 3000 x12")
     }
 

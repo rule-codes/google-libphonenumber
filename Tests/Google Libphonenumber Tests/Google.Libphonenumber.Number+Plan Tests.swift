@@ -39,7 +39,7 @@ import Testing
     }
 
     @Test func `a number of a code without data is not possible`() throws {
-        let number = Number(try ITU.T.E164.Number("+388123456"))
+        let number = Number(try ITU.T.E.`164`.Number("+388123456"))
         #expect(number.plan == nil)
         #expect(number.length == .invalid)
         #expect(number.length(as: .mobile) == .invalid)

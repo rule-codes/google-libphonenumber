@@ -56,9 +56,9 @@ extension Google.Libphonenumber.Number {
         let isPossible = [.possible, .tooLong].contains(plan.general.length(stripped.count))
         let digits = isPossible ? stripped : dialled
         guard digits.count >= 2 else { throw .tooShort }
-        let result: ITU.T.E164.Number
-        do throws(ITU.T.E164.Number.Error) {
-            result = try ITU.T.E164.Number(
+        let result: ITU.T.E.`164`.Number
+        do throws(ITU.T.E.`164`.Number.Error) {
+            result = try ITU.T.E.`164`.Number(
                 country: plan.country,
                 nationalSignificantNumber: String(decoding: digits, as: UTF8.self)
             )
@@ -99,7 +99,7 @@ extension Google.Libphonenumber.Number {
         for (index, byte) in digits.prefix(3).enumerated() {
             guard let digit = Google.Libphonenumber.Input.value(byte), index > 0 || digit > 0 else { return nil }
             value = value * 10 + UInt16(digit)
-            if let plan = ITU.T.E164.Country.Code(value).flatMap(Google.Libphonenumber.Plan.init) {
+            if let plan = ITU.T.E.`164`.Country.Code(value).flatMap(Google.Libphonenumber.Plan.init) {
                 return (plan, Array(digits[(index + 1)...]))
             }
         }

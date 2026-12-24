@@ -17,7 +17,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/google", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3966", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-3166", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-3166-1", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-3166-2", branch: "main"),
         .package(url: "https://github.com/rule-codes/itu-t-e-164", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(url: "https://github.com/rule-codes/w3c-xml", branch: "main"),
@@ -28,7 +29,8 @@ let package = Package(
             dependencies: [
                 .product(name: "Google", package: "google"),
                 .product(name: "IETF RFC 3966", package: "ietf-rfc-3966"),
-                .product(name: "ISO 3166", package: "iso-3166"),
+                .product(name: "ISO 3166-1", package: "iso-3166-1"),
+                .product(name: "ISO 3166-2", package: "iso-3166-2"),
                 .product(name: "ITU T E 164", package: "itu-t-e-164"),
             ]
         ),
