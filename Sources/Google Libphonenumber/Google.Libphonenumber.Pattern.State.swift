@@ -4,6 +4,6 @@ extension Google.Libphonenumber.Pattern {
 
         var instruction: Int
 
-        var match: Match
+        var match: Bounds
     }
 }

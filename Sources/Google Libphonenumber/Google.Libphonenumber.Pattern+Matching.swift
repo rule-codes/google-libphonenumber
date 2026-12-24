@@ -1,7 +1,7 @@
 extension Google.Libphonenumber.Pattern {
 
-    func match(_ digits: [UInt8], whole: Bool, isUnfinished: Bool = false) -> Match? {
-        var pending = [State(instruction: 0, match: Match(end: 0, groups: Array(repeating: nil, count: groups)))]
+    func match(_ digits: [UInt8], whole: Bool, isUnfinished: Bool = false) -> Bounds? {
+        var pending = [State(instruction: 0, match: Bounds(end: 0, groups: Array(repeating: nil, count: groups)))]
         while var state = pending.popLast() {
             var isAlive = true
             while isAlive, state.instruction < program.count {
