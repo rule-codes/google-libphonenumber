@@ -15,7 +15,7 @@ let package = Package(
         .library(name: "Google Libphonenumber", targets: ["Google Libphonenumber"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/google", branch: "main"),
+        .package(url: "https://github.com/rule-codes/google-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3966", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-3166-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-3166-2", branch: "main"),
@@ -27,7 +27,7 @@ let package = Package(
         .target(
             name: "Google Libphonenumber",
             dependencies: [
-                .product(name: "Google", package: "google"),
+                .product(name: "Google", package: "google-publications"),
                 .product(name: "IETF RFC 3966", package: "ietf-rfc-3966"),
                 .product(name: "ISO 3166-1", package: "iso-3166-1"),
                 .product(name: "ISO 3166-2", package: "iso-3166-2"),
