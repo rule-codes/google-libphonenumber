@@ -6,24 +6,24 @@ extension Google.Libphonenumber.Number.Draft {
 
     public mutating func removeBackward() {
         guard cursor > 0 else { return }
-        replace((cursor - 1)..<cursor, with: "")
+        edit(from: text.prefix(cursor).dropLast(), to: text.prefix(cursor), with: "")
     }
 
     public mutating func replace(_ range: Range<Int>, with replacement: some StringProtocol) {
-        let range = range.clamped(to: 0..<text.count)
-        let replacement = String(replacement)
+        edit(from: text.prefix(max(0, range.lowerBound)), to: text.prefix(max(0, range.upperBound)), with: String(replacement))
+    }
+
+    mutating func edit(from start: Substring, to end: Substring, with replacement: String) {
         let isAsTyped = text == typed
-        var lower = Self.count(in: text.prefix(range.lowerBound))
-        let upper = Self.count(in: text.prefix(range.upperBound))
-        if !isAsTyped, replacement.isEmpty, lower == upper, !range.isEmpty, lower > 0 { lower -= 1 }
-        let start = isAsTyped ? range.lowerBound : Self.offset(after: lower, in: typed)
-        let end = isAsTyped ? range.upperBound : max(start, Self.offset(after: upper, in: typed))
-        typed = String(typed.prefix(start)) + replacement + String(typed.dropFirst(end))
+        var lower = Self.count(in: start)
+        let upper = Self.count(in: end)
+        if !isAsTyped, replacement.isEmpty, lower == upper, start.count < end.count, lower > 0 { lower -= 1 }
+        let head = isAsTyped ? start : Self.prefix(of: typed, holding: lower)
+        let tail = typed.dropFirst(isAsTyped ? end.count : Self.prefix(of: typed, holding: upper).count)
+        let edited = String(head) + replacement
+        typed = edited + tail
         text = Self.shape(typed, from: region) ?? typed
-        cursor =
-            text == typed
-            ? start + replacement.count
-            : Self.offset(after: lower + Self.count(in: replacement), in: text)
+        cursor = text == typed ? edited.count : Self.prefix(of: text, holding: Self.count(in: edited)).count
     }
 
     static func isSignificant(_ character: Character) -> Bool {
@@ -35,13 +35,12 @@ extension Google.Libphonenumber.Number.Draft {
         text.count(where: isSignificant)
     }
 
-    static func offset(after count: Int, in text: String) -> Int {
-        guard count > 0 else { return 0 }
+    static func prefix(of text: String, holding count: Int) -> Substring {
         var seen = 0
-        for (offset, character) in text.enumerated() where isSignificant(character) {
-            seen += 1
-            if seen == count { return offset + 1 }
+        var rest = text[...]
+        while seen < count, let character = rest.popFirst() {
+            if isSignificant(character) { seen += 1 }
         }
-        return text.count
+        return text.dropLast(rest.count)
     }
 }

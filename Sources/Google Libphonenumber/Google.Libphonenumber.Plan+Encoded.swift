@@ -6,15 +6,18 @@ extension Google.Libphonenumber.Plan {
         var fields: [Substring: Substring] = [:]
         var formats: [Format] = []
         for line in text.split(separator: "\n") {
-            let parts = line.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-            if parts[0] == "format" {
-                formats.append(Format(encoded: parts[1]))
+            let name = line.prefix { $0 != "=" }
+            let value = line.dropFirst(name.count).dropFirst()
+            if name == "format" {
+                formats.append(Format(encoded: value))
             } else {
-                fields[parts[0]] = parts[1]
+                fields[name] = value
             }
         }
-        guard let country = fields["country"].flatMap({ UInt16($0) }).flatMap(ITU.T.E.`164`.Country.Code.init) else {
-            preconditionFailure("The generated table holds a plan without a country code")
+        guard let country = fields["country"].flatMap({ UInt16($0) }).flatMap(ITU.T.E.`164`.Country.Code.init),
+            let general = fields["general"]
+        else {
+            preconditionFailure("The generated table holds a plan without a country code or a general pattern")
         }
         var descriptions: [Google.Libphonenumber.Kind: Description] = [:]
         for kind in Google.Libphonenumber.Kind.allCases {
@@ -34,7 +37,7 @@ extension Google.Libphonenumber.Plan {
         self.domesticOnly = fields["domestic"].map { Description(encoded: $0, country: country) }
         let lengths = Set(descriptions.values.flatMap(\.lengths))
         self.general = Description(
-            pattern: Google.Libphonenumber.Pattern(table: fields["general"] ?? ""),
+            pattern: Google.Libphonenumber.Pattern(table: general),
             lengths: lengths.sorted(),
             localLengths: Set(descriptions.values.flatMap(\.localLengths)).subtracting(lengths).sorted(),
             example: nil
@@ -47,12 +50,13 @@ extension Google.Libphonenumber.Plan {
 extension Google.Libphonenumber.Plan.Description {
 
     init(encoded text: Substring, country: ITU.T.E.`164`.Country.Code) {
-        let parts = text.split(separator: ";", omittingEmptySubsequences: false)
-        self.lengths = parts[0].split(separator: ",").compactMap { Int($0) }
-        self.localLengths = parts[1].split(separator: ",").compactMap { Int($0) }
-        self.pattern = Google.Libphonenumber.Pattern(table: parts[3])
+        var fields = Google.Libphonenumber.Plan.Fields(text)
+        self.lengths = fields.next().split(separator: ",").compactMap { Int($0) }
+        self.localLengths = fields.next().split(separator: ",").compactMap { Int($0) }
+        let example = fields.next()
+        self.pattern = Google.Libphonenumber.Pattern(table: fields.next())
         do throws(ITU.T.E.`164`.Number.Error) {
-            let number = try ITU.T.E.`164`.Number(country: country, nationalSignificantNumber: parts[2])
+            let number = try ITU.T.E.`164`.Number(country: country, nationalSignificantNumber: example)
             self.example = Google.Libphonenumber.Number(number)
         } catch {
             self.example = nil
@@ -63,13 +67,16 @@ extension Google.Libphonenumber.Plan.Description {
 extension Google.Libphonenumber.Plan.Format {
 
     init(encoded text: Substring) {
-        let parts = text.split(separator: ";", omittingEmptySubsequences: false)
-        self.pattern = Google.Libphonenumber.Pattern(table: parts[0])
-        self.national = String(parts[1])
-        self.international = parts[2].isEmpty ? national : parts[2] == "NA" ? nil : String(parts[2])
-        self.nationalPrefixRule = parts[3].isEmpty ? nil : String(parts[3])
-        self.carrierRule = parts[4].isEmpty ? nil : String(parts[4])
-        self.isNationalPrefixOptional = parts[5] == "true"
-        self.leadingDigits = parts[6...].map(Google.Libphonenumber.Pattern.init(table:))
+        var fields = Google.Libphonenumber.Plan.Fields(text)
+        self.pattern = Google.Libphonenumber.Pattern(table: fields.next())
+        self.national = String(fields.next())
+        let international = fields.next()
+        self.international = international.isEmpty ? national : international == "NA" ? nil : String(international)
+        let nationalPrefixRule = fields.next()
+        self.nationalPrefixRule = nationalPrefixRule.isEmpty ? nil : String(nationalPrefixRule)
+        let carrierRule = fields.next()
+        self.carrierRule = carrierRule.isEmpty ? nil : String(carrierRule)
+        self.isNationalPrefixOptional = fields.next() == "true"
+        self.leadingDigits = fields.rest.map(Google.Libphonenumber.Pattern.init(table:))
     }
 }

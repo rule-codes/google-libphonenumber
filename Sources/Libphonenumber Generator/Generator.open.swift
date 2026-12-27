@@ -33,7 +33,7 @@ extension Generator {
         var buffer = [Swift.UInt8](repeating: 0, count: 65_536)
         while true {
             let count = buffer.withUnsafeMutableBytes { unsafe fread($0.baseAddress, 1, $0.count, file) }
-            bytes.append(contentsOf: buffer.prefix(count))
+            bytes.append(contentsOf: buffer.prefix(max(0, count)))
             guard count == buffer.count else { break }
         }
         guard unsafe ferror(file) == 0 else { throw .read(Swift.String(path)) }

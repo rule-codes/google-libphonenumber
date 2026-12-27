@@ -1,6 +1,6 @@
 struct Generator {
 
-    var release: [Swift.Int]
+    var release: Generator.Release
 
     var territories: [Generator.Territory]
 }

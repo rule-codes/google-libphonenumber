@@ -8,6 +8,7 @@ import Testing
         let both = try #require(plan.description(of: .fixedLineOrMobile))
         #expect(both.lengths == [9, 11])
         #expect(plan.example(of: .fixedLineOrMobile) == plan.example(of: .fixedLine))
+        #expect(plan.example(of: .mobile)?.number.nationalSignificantNumber == "612345678")
         #expect(plan.description(of: .voicemail) == nil)
         #expect(plan.example(of: .voicemail) == nil)
     }

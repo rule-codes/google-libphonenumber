@@ -25,6 +25,18 @@ import Testing
         ("020 123 4567 / x 020 765 4321", .nl, "+31201234567"),
         ("365 1234", .bs, "+12423651234"),
         ("+316 12345678", .nl, "+31612345678"),
+        ("+49 11", .nl, "+4911"),
+        ("000 20 123 4567", .nl, "+3100201234567"),
+        ("800 FLOWERS", .us, "+18003569377"),
+        ("1-800-ABC-DEFG", .us, "+18002223334"),
+        ("1-800-HIJ-KLMN", .us, "+18004455566"),
+        ("1-800-OPQ-RSTU", .us, "+18006777788"),
+        ("1-800-VWX-YZAA", .us, "+18008999922"),
+        ("020/1234567", .nl, "+31201234567"),
+        ("020 123 4567 \\ x 020 765 4321", .nl, "+31201234567"),
+        ("020 123 4567€", .nl, "+31201234567"),
+        ("020\u{A0}123\u{3000}45\u{AD}67", .nl, "+31201234567"),
+        ("020\u{200B}123\u{2060}4567", .nl, "+31201234567"),
     ])
     func `a typed number is read from the region it is dialled from`(text: String, region: Region, expected: String) throws {
         #expect(try Number(text, from: region).formatted(.e164) == expected)
@@ -47,6 +59,17 @@ import Testing
         ("020 123 4567 - 42#", "42"),
         ("020 123 4567;ext=0042", "0042"),
         ("020 123 4567 ext 12345678901234567890", "12345678901234567890"),
+        ("020 123 4567⁓42", "42"),
+        ("020 123 4567∼42", "42"),
+        ("020 123 4567-42#", "42"),
+        ("020 123 4567,:42", "42"),
+        ("020 123 4567 x123456789", "123456789"),
+        ("020 123 4567 int 123456789", "123456789"),
+        ("020 123 4567; 123456789012345", "123456789012345"),
+        ("020 123 4567,,123456789012345", "123456789012345"),
+        ("020 123 4567, 123456789", "123456789"),
+        ("020 123 4567 - 123456#", "123456"),
+        ("020 123 4567 x", nil),
         ("020 123 4567", nil),
     ])
     func `an extension is read beside the number`(text: String, expected: String?) throws {
@@ -79,6 +102,14 @@ import Testing
         ("020 12Ж 4567", .nl, .notNumber),
         ("020 123 4567²", .nl, .notNumber),
         ("20 ext. 12", .nl, .notNumber),
+        ("020 €123 4567", .nl, .notNumber),
+        ("020 123 4567 ext 123456789012345678901", .nl, .tooLong),
+        ("020 123 4567 x1234567890", .nl, .tooLong),
+        ("020 123 4567; 1234567890123456", .nl, .notNumber),
+        ("020 123 4567,,1234567890123456", .nl, .notNumber),
+        ("020 123 4567, 1234567890", .nl, .notNumber),
+        ("020 123 4567 - 1234567#", .nl, .notNumber),
+        ("020.123.4567#", .nl, .notNumber),
     ])
     func `a text that is no number is refused with its reason`(text: String, region: Region?, error: Number.Error) {
         #expect(throws: error) { try Number(text, from: region) }
@@ -87,5 +118,18 @@ import Testing
     @Test func `a long text is refused before it is read`() {
         #expect(throws: Number.Error.tooLong) { try Number(String(repeating: "1", count: 251), from: .nl) }
         #expect(throws: Number.Error.tooLong) { try Number(String(repeating: "1", count: 1001), from: .nl) }
+    }
+
+    @Test func `a text of the greatest length is read`() throws {
+        let read = "0201234567"
+        #expect(try Number(read + String(repeating: " ", count: 240), from: .nl).formatted(.e164) == "+31201234567")
+        #expect(throws: Number.Error.tooLong) { try Number(read + String(repeating: " ", count: 241), from: .nl) }
+        #expect(try Number(read + String(repeating: "\u{AD}", count: 495), from: .nl).formatted(.e164) == "+31201234567")
+        #expect(throws: Number.Error.tooLong) { try Number(read + " " + String(repeating: "\u{AD}", count: 495), from: .nl) }
+    }
+
+    @Test func `a country code is found among the first three digits`() throws {
+        #expect(try Number("+998 71 123 4567").number.country.value == 998)
+        #expect(throws: Number.Error.countryCode) { try Number("+999 999 9999") }
     }
 }

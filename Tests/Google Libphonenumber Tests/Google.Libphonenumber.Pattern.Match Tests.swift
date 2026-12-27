@@ -28,6 +28,14 @@ import Testing
         #expect(match.filled("268$1") == "268")
     }
 
+    @Test func `a dollar sign refers to a group only with the number of one behind it`() throws {
+        let match = try #require(try Pattern(#"(\d{2})(\d)"#).wholeMatch(of: "301"))
+        #expect(match.filled("$1$2") == "301")
+        #expect(match.filled("$31") == "31")
+        #expect(match.filled("$a1") == "a1")
+        #expect(match.filled("$02") == "02")
+    }
+
     @Test func `a set without digits matches nothing`() throws {
         let pattern = try Pattern(#"([]\d{6})$|1"#)
         #expect(pattern.prefixMatch(of: "4601234") == nil)

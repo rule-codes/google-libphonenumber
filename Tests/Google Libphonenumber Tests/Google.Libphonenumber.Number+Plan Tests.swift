@@ -11,6 +11,7 @@ import Testing
         #expect(try Number("+39 02 3661 8300").region == .it)
         #expect(try Number("+39 06698 12345").region == .va)
         #expect(try Number("+800 1234 5678").region == nil)
+        #expect(try Number("+31 6 1234567").region == .nl)
         #expect(try Number("+800 1234 5678").plan?.country.value == 800)
     }
 
@@ -36,6 +37,7 @@ import Testing
         #expect(try Number("+31 6 123456").length(as: .mobile) == .tooShort)
         #expect(try Number("+31 6 12345678").length(as: .voicemail) == .invalid)
         #expect(try Number("+800 1234 567").length == .tooShort)
+        #expect(try Number("+31 6 123456789").length(as: .mobile) == .invalid)
     }
 
     @Test func `a number of a code without data is not possible`() throws {

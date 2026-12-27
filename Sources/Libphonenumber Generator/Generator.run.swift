@@ -4,8 +4,7 @@ extension Generator {
 
     static func run(_ arguments: [Swift.String]) throws(Generator.Error) {
         guard arguments.count == 4 else { throw .usage }
-        let release = arguments[2].split(separator: ".").compactMap { Swift.Int($0) }
-        guard release.count == 3 else { throw .release(arguments[2]) }
+        let release = try Generator.Release(arguments[2])
         let bytes = try read(try path(arguments[1]))
         let document: W3C.XML.Document
         do throws(W3C.XML.Parse.Error) {

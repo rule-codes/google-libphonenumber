@@ -34,16 +34,17 @@ extension Google.Libphonenumber.Number.Draft {
 
     static func national(_ digits: [UInt8], from home: Google.Libphonenumber.Plan) -> String? {
         if let text = finished(digits, from: home.region) { return text }
-        let main = Google.Libphonenumber.Plan(home.country) ?? home
+        let main = home.main
         if let lead = home.nationalPrefix, digits.count > lead.utf8.count, digits.starts(with: lead.utf8) {
             let rest = Array(digits.dropFirst(lead.utf8.count))
             for isFinished in [true, false] {
                 for format in main.formats {
-                    let isInRule = format.nationalPrefixRule?.replacing("$1", with: "").contains(lead) ?? false
+                    let isInRule = format.nationalPrefixRule?.split(separator: "$1").joined().contains(lead) ?? false
                     let template = isInRule ? format.nationalTemplate : format.national
-                    guard let text = format.fill(template, with: rest, isFinished: isFinished) else { continue }
-                    let result = isInRule ? text : lead + " " + text
-                    if holds(result, digits) { return result }
+                    guard let filled = format.fill(template, with: rest, isFinished: isFinished),
+                        case let text = isInRule ? filled : lead + " " + filled, holds(text, digits)
+                    else { continue }
+                    return text
                 }
             }
         }

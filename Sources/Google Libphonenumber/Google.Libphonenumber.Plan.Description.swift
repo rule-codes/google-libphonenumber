@@ -20,8 +20,8 @@ extension Google.Libphonenumber.Plan.Description {
 
     func length(_ count: Int) -> Google.Libphonenumber.Number.Length {
         if localLengths.contains(count) { return .localOnly }
-        guard let shortest = lengths.first, let longest = lengths.last else { return .invalid }
-        return count < shortest ? .tooShort : count > longest ? .tooLong : lengths.contains(count) ? .possible : .invalid
+        if lengths.contains(count) { return .possible }
+        return lengths.allSatisfy { count < $0 } ? .tooShort : lengths.allSatisfy { count > $0 } ? .tooLong : .invalid
     }
 
     func union(_ other: Self) -> Self {

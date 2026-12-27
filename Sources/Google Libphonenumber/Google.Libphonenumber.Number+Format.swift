@@ -34,7 +34,7 @@ extension Google.Libphonenumber.Number {
         do throws(IETF.RFC.`3966`.Error) {
             return try IETF.RFC.`3966`.URI(.global(IETF.RFC.`3966`.Number.Global(text)), extension: `extension`)
         } catch {
-            preconditionFailure("A number of digits is a global number: \(error)")
+            return IETF.RFC.`3966`.URI(number)
         }
     }
 }

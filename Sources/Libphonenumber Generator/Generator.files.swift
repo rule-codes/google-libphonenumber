@@ -24,7 +24,7 @@ extension Generator {
             ),
             Generator.File(
                 name: "Google.Libphonenumber+version.swift",
-                text: "extension Google.Libphonenumber {\n\n    public static let version = Release(major: \(release[0]), minor: \(release[1]), patch: \(release[2]))\n}\n"
+                text: "extension Google.Libphonenumber {\n\n    public static let version = Release(major: \(release.major), minor: \(release.minor), patch: \(release.patch))\n}\n"
             ),
         ]
     }

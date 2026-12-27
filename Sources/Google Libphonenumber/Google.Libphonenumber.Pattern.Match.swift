@@ -10,10 +10,10 @@ extension Google.Libphonenumber.Pattern {
 
 extension Google.Libphonenumber.Pattern.Match {
 
-    public var text: String { String(decoding: digits[..<bounds.end], as: UTF8.self) }
+    public var text: String { String(decoding: digits.dropLast(bounds.rest(of: digits).count), as: UTF8.self) }
 
     public var groups: [String?] {
-        bounds.groups.map { $0.map { String(decoding: digits[$0], as: UTF8.self) } }
+        bounds.groups.map { $0.map { String(decoding: $0.part(of: digits), as: UTF8.self) } }
     }
 
     public func filled(_ template: some StringProtocol) -> String {

@@ -73,6 +73,56 @@ import Testing
         #expect(draft.cursor == 14)
     }
 
+    @Test func `signs between the digits are set anew`() {
+        #expect(Self.typing("020-12.3/4", from: .nl).last == "020 123 4")
+        #expect(Self.typing("020€", from: .nl).last == "020€")
+    }
+
+    @Test func `a country without formats has its number behind the code while it can exist`() {
+        #expect(Self.typing("+2476288", from: nil) == ["+", "+2", "+24", "+247", "+247 6", "+247 62", "+247628", "+2476288"])
+        #expect(Self.typing("+24762889", from: nil).last == "+247 62889")
+    }
+
+    @Test func `a character that is not shown is no digit`() {
+        var draft = Draft(from: .nl)
+        draft.append("020\u{AD}1234567")
+        #expect(draft.text == "020 123 4567")
+        draft.removeBackward()
+        #expect(draft.text == "020 123 456")
+        #expect(draft.cursor == 11)
+    }
+
+    @Test func `the cursor stays within the text where characters join`() {
+        var draft = Draft(from: .nl)
+        draft.append("ae")
+        draft.append("\u{301}")
+        #expect(draft.text == "ae\u{301}")
+        #expect(draft.cursor == 2)
+        draft.removeBackward()
+        #expect(draft.text == "a")
+        draft.append("\u{AD}")
+        #expect(draft.cursor == 2)
+        draft.append("1")
+        #expect(draft.text == "a\u{AD}1")
+        #expect(draft.cursor == 3)
+    }
+
+    @Test func `a range beyond the text is cut to it, and nothing is taken away before the start`() {
+        var draft = Draft(from: .nl)
+        draft.removeBackward()
+        #expect(draft.text.isEmpty)
+        draft.append("0612")
+        draft.replace(-3..<(-1), with: "")
+        #expect(draft.text == "06 12")
+        #expect(draft.cursor == 0)
+        draft.removeBackward()
+        #expect(draft.text == "06 12")
+        draft.replace(-3..<1, with: "")
+        #expect(draft.typed == "612")
+        draft.replace(9..<12, with: "3")
+        #expect(draft.typed == "6123")
+    }
+
     @Test func `text that fits no format is given back as it was typed`() {
         for text in ["hello", "020-123 ext. 4", "*31#", "31+", "0201234567890123", "+0612"] {
             var draft = Draft(from: .nl)

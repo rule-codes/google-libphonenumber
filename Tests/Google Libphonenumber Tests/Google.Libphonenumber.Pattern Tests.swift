@@ -28,6 +28,17 @@ import Testing
         #expect(!pattern.matches("11"))
     }
 
+    @Test func `a part is repeated as often as is said`() throws {
+        let pattern = try Pattern(#"1{99}(?:23){0,2}"#)
+        let ones = String(repeating: "1", count: 99)
+        #expect(pattern.matches(ones))
+        #expect(pattern.matches(ones + "2323"))
+        #expect(!pattern.matches(ones + "232323"))
+        #expect(!pattern.matches(ones + "1"))
+        #expect(!pattern.matches(String(ones.dropLast())))
+        #expect(try Pattern("1{0}2").matches("2"))
+    }
+
     @Test(arguments: [
         ("(1", Pattern.Error.unexpectedEnd),
         ("1)", .unexpected(")")),
@@ -37,6 +48,8 @@ import Testing
         ("1{3,2}", .range),
         ("1{100}", .range),
         ("(?=1)", .unexpected("=")),
+        ("1{a}", .unexpected("a")),
+        ("[1", .unexpectedEnd),
     ])
     func `a text that is no pattern is refused`(text: String, error: Pattern.Error) {
         #expect(throws: error) { try Pattern(text) }

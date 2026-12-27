@@ -46,6 +46,7 @@ import Testing
         let brazil = try #require(Region.br.plan.formats.first { $0.carrierRule != nil })
         #expect(brazil.carrierRule?.contains("$CC") == true)
         #expect(Region.us.plan.formats.contains { $0.isNationalPrefixOptional })
+        #expect(Region.nl.plan.formats.allSatisfy { !$0.isNationalPrefixOptional })
         #expect(Region.us.plan.formats.contains { $0.nationalPrefixRule != nil } == false)
         #expect(Region.ad.plan.domesticOnly?.pattern.matches("18001234") == true)
         #expect(Region.ad.plan.domesticOnly?.example == nil)

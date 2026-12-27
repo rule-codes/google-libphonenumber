@@ -12,7 +12,7 @@ extension Google.Libphonenumber.Pattern.Set {
 
     func contains(_ byte: UInt8) -> Bool {
         guard let digit = Google.Libphonenumber.Input.value(byte) else { return false }
-        return bits & 1 << digit != 0
+        return bits & 1 &<< UInt16(digit) != 0
     }
 
     mutating func insert(_ digits: ClosedRange<UInt8>) {

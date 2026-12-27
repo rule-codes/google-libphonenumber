@@ -23,18 +23,19 @@ extension Google.Libphonenumber.Input {
     }
 
     static func value(_ byte: UInt8) -> UInt8? {
-        UInt8(ascii: "0")...UInt8(ascii: "9") ~= byte ? byte - UInt8(ascii: "0") : nil
+        let digit = byte &- UInt8(ascii: "0")
+        return digit < 10 ? digit : nil
     }
 
     static func fold(_ scalar: Unicode.Scalar) -> UInt8? {
         switch scalar.value {
-        case 0x00..<0x80: UInt8(ascii: scalar)
+        case 0x00..<0x80: UInt8(truncatingIfNeeded: scalar.value)
         case 0x301, 0xAD, 0x200B, 0x2060: nil
         case 0xA0, 0x3000: UInt8(ascii: " ")
         case 0xD3, 0xF3: UInt8(ascii: "o")
         case 0x2010...0x2015, 0x2212, 0x30FC: UInt8(ascii: "-")
         case 0x2053, 0x223C: UInt8(ascii: "~")
-        case 0xFF01...0xFF5E: UInt8(truncatingIfNeeded: scalar.value - 0xFEE0)
+        case 0xFF01...0xFF5E: UInt8(truncatingIfNeeded: scalar.value &- 0xFEE0)
         case 0x434: 0x80
         case 0x43E: 0x81
         case 0x431: 0x82
@@ -43,8 +44,8 @@ extension Google.Libphonenumber.Input {
     }
 
     static func other(_ scalar: Unicode.Scalar) -> UInt8 {
-        if scalar.properties.numericType == .decimal, let value = scalar.properties.numericValue {
-            return UInt8(ascii: "0") + UInt8(value)
+        if scalar.properties.numericType == .decimal, let digit = scalar.properties.numericValue.flatMap(UInt8.init(exactly:)) {
+            return UInt8(ascii: "0") | digit
         }
         return scalar.properties.isAlphabetic || scalar.properties.numericType != nil ? letter : symbol
     }
@@ -53,7 +54,7 @@ extension Google.Libphonenumber.Input {
 extension Google.Libphonenumber.Input {
 
     static func isLetter(_ byte: UInt8) -> Bool {
-        UInt8(ascii: "a")...UInt8(ascii: "z") ~= byte | 0x20
+        (byte | 0x20) &- UInt8(ascii: "a") < 26
     }
 
     static func isPunctuation(_ byte: UInt8) -> Bool {
@@ -87,14 +88,16 @@ extension Google.Libphonenumber.Input {
 extension Google.Libphonenumber.Input {
 
     var candidate: Self {
-        guard let start = bytes.firstIndex(where: { $0 == UInt8(ascii: "+") || Self.value($0) != nil }),
-            let last = bytes.lastIndex(where: Self.isKept), start <= last
-        else { return Self(bytes: []) }
-        let kept = bytes[start...last]
-        for index in kept.indices where kept[index] == UInt8(ascii: "/") || kept[index] == UInt8(ascii: "\\") {
-            if kept[(index + 1)...].first(where: { $0 != UInt8(ascii: " ") }) == UInt8(ascii: "x") {
-                return Self(bytes: Array(kept[..<index]))
+        func isSlash(_ byte: UInt8) -> Bool { byte == UInt8(ascii: "/") || byte == UInt8(ascii: "\\") }
+        let start = bytes.drop { $0 != UInt8(ascii: "+") && Self.value($0) == nil }
+        let kept = Self.trimmed(start) { !Self.isKept($0) }
+        var rest = kept.drop { !isSlash($0) }
+        while !rest.isEmpty {
+            let after = rest.dropFirst()
+            if after.first(where: { $0 != UInt8(ascii: " ") }) == UInt8(ascii: "x") {
+                return Self(bytes: Array(kept.dropLast(rest.count)))
             }
+            rest = after.drop { !isSlash($0) }
         }
         return Self(bytes: Array(kept))
     }

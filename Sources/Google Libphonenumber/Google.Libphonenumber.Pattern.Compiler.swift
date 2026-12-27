@@ -44,7 +44,7 @@ extension Google.Libphonenumber.Pattern.Compiler {
         let first = try sequence()
         guard take(UInt8(ascii: "|")) else { return first }
         let rest = try choice()
-        return [.split(first.count + 2)] + first + [.jump(rest.count + 1)] + rest
+        return [.split(first.count + 1)] + first + [.jump(rest.count)] + rest
     }
 
     mutating func sequence() throws(Pattern.Error) -> [Pattern.Instruction] {
@@ -117,15 +117,15 @@ extension Google.Libphonenumber.Pattern.Compiler {
     mutating func number() throws(Pattern.Error) -> Int {
         var result = Int(try digit())
         while let digit = next.flatMap(Google.Libphonenumber.Input.value) {
+            guard result < 10 else { throw .range }
             position += 1
-            result = result * 10 + Int(digit)
-            guard result < 100 else { throw .range }
+            result = result &* 10 &+ Int(digit)
         }
         return result
     }
 
     mutating func repeated(_ atom: [Pattern.Instruction]) throws(Pattern.Error) -> [Pattern.Instruction] {
-        if take(UInt8(ascii: "?")) { return [.split(atom.count + 1)] + atom }
+        if take(UInt8(ascii: "?")) { return [.split(atom.count)] + atom }
         guard take(UInt8(ascii: "{")) else { return atom }
         let least = try number()
         let most = take(UInt8(ascii: ",")) ? try number() : least
@@ -133,8 +133,8 @@ extension Google.Libphonenumber.Pattern.Compiler {
         guard least <= most else { throw .range }
         var optional: [Pattern.Instruction] = []
         for _ in least..<most {
-            optional = [.split(atom.count + optional.count + 1)] + atom + optional
+            optional = [.split(atom.count + optional.count)] + atom + optional
         }
-        return Array(repeatElement(atom, count: least).joined()) + optional
+        return stride(from: 0, to: least, by: 1).flatMap { _ in atom } + optional
     }
 }

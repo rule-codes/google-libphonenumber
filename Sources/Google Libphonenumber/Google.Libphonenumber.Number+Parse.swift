@@ -30,12 +30,12 @@ extension Google.Libphonenumber.Number {
         var text = uri.number.description
         if case .local(let local) = uri.number, case .global(let context) = local.context { text = context + text }
         let parsed = try Self(Google.Libphonenumber.Input(text), from: region)
-        guard let `extension` = uri.extension else {
+        if let `extension` = uri.extension {
+            let digits = `extension`.utf8.filter { Google.Libphonenumber.Input.value($0) != nil }
+            try self.init(parsed.number, extension: String(decoding: digits, as: UTF8.self))
+        } else {
             self = parsed
-            return
         }
-        let digits = `extension`.utf8.filter { Google.Libphonenumber.Input.value($0) != nil }
-        try self.init(parsed.number, extension: String(decoding: digits, as: UTF8.self))
     }
 
     init(
@@ -55,7 +55,6 @@ extension Google.Libphonenumber.Number {
         let stripped = plan.withoutNationalPrefix(dialled)
         let isPossible = [.possible, .tooLong].contains(plan.general.length(stripped.count))
         let digits = isPossible ? stripped : dialled
-        guard digits.count >= 2 else { throw .tooShort }
         let result: ITU.T.E.`164`.Number
         do throws(ITU.T.E.`164`.Number.Error) {
             result = try ITU.T.E.`164`.Number(
@@ -78,7 +77,6 @@ extension Google.Libphonenumber.Number {
     ) throws(Google.Libphonenumber.Number.Error) -> (Google.Libphonenumber.Plan, [UInt8]) {
         let digits = number.normalized
         if number.hasPlus {
-            guard digits.count > 2 else { throw .tooShortAfterInternationalPrefix }
             if let found = country(of: digits) { return found }
         }
         guard let home else { throw .countryCode }
@@ -88,7 +86,7 @@ extension Google.Libphonenumber.Number {
             return found
         }
         if let national = home.withoutCountryCode(digits) {
-            return (Google.Libphonenumber.Plan(home.country) ?? home, national)
+            return (home.main, national)
         }
         guard !number.hasPlus else { throw .countryCode }
         return (home, digits)
@@ -96,11 +94,13 @@ extension Google.Libphonenumber.Number {
 
     static func country(of digits: [UInt8]) -> (Google.Libphonenumber.Plan, [UInt8])? {
         var value: UInt16 = 0
-        for (index, byte) in digits.prefix(3).enumerated() {
-            guard let digit = Google.Libphonenumber.Input.value(byte), index > 0 || digit > 0 else { return nil }
-            value = value * 10 + UInt16(digit)
+        var rest = digits[...]
+        for byte in digits.prefix(3) {
+            guard let digit = Google.Libphonenumber.Input.value(byte), value > 0 || digit > 0 else { return nil }
+            value = value &* 10 &+ UInt16(digit)
+            rest = rest.dropFirst()
             if let plan = ITU.T.E.`164`.Country.Code(value).flatMap(Google.Libphonenumber.Plan.init) {
-                return (plan, Array(digits[(index + 1)...]))
+                return (plan, Array(rest))
             }
         }
         return nil
