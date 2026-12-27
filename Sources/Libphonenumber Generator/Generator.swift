@@ -1,6 +1,8 @@
-struct Generator {
+#if Generator
+    struct Generator {
 
-    var release: Generator.Release
+        var release: Generator.Release
 
-    var territories: [Generator.Territory]
-}
+        var territories: [Generator.Territory]
+    }
+#endif

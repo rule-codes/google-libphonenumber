@@ -31,7 +31,7 @@ The numbering plans in `Sources/Google Libphonenumber/Generated` are made from `
 
 A new version of the data is one command, with the file and the version:
 
-- `swift run "Libphonenumber Generator" PhoneNumberMetadata.xml 9.0.46 "Sources/Google Libphonenumber/Generated"`
+- `swift run --traits Generator "Libphonenumber Generator" PhoneNumberMetadata.xml 9.0.46 "Sources/Google Libphonenumber/Generated"`
 
 The data is Copyright (C) 2009 The Libphonenumber Authors, under the Apache License, version 2.0:
 

@@ -1,9 +1,11 @@
-extension Generator {
+#if Generator
+    extension Generator {
 
-    struct File {
+        struct File {
 
-        var name: Swift.String
+            var name: Swift.String
 
-        var text: Swift.String
+            var text: Swift.String
+        }
     }
-}
+#endif

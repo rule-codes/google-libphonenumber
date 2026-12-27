@@ -1,25 +1,25 @@
-import W3C_XML
+#if Generator
+    import W3C_XML
 
-extension Generator {
+    extension Generator {
 
-    enum Error: Swift.Error {
+        enum Error: Swift.Error {
 
-        case usage
+            case usage
 
-        case path(Swift.String)
+            case path(Swift.String)
 
-        case open(Swift.String)
+            case read(Swift.String)
 
-        case read(Swift.String)
+            case write(Swift.String)
 
-        case write(Swift.String)
+            case release(Swift.String)
 
-        case release(Swift.String)
+            case xml(W3C.XML.Parse.Error)
 
-        case xml(W3C.XML.Parse.Error)
+            case missing(Swift.String, territory: Swift.String)
 
-        case missing(Swift.String, territory: Swift.String)
-
-        case lengths(Swift.String)
+            case lengths(Swift.String)
+        }
     }
-}
+#endif

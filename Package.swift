@@ -14,7 +14,12 @@ let package = Package(
     products: [
         .library(name: "Google Libphonenumber", targets: ["Google Libphonenumber"])
     ],
+    traits: [
+        .trait(name: "Generator", description: "The executable that writes the numbering plans as Swift from the XML of google/libphonenumber")
+    ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/google-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3966", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-3166-1", branch: "main"),
@@ -37,8 +42,10 @@ let package = Package(
         .executableTarget(
             name: "Libphonenumber Generator",
             dependencies: [
-                .product(name: "Path", package: "path"),
-                .product(name: "W3C XML", package: "w3c-xml"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Generator"])),
+                .product(name: "File System", package: "file-system", condition: .when(traits: ["Generator"])),
+                .product(name: "Path", package: "path", condition: .when(traits: ["Generator"])),
+                .product(name: "W3C XML", package: "w3c-xml", condition: .when(traits: ["Generator"])),
             ]
         ),
         .testTarget(

@@ -1,9 +1,11 @@
-extension Generator {
+#if Generator
+    extension Generator {
 
-    struct Territory {
+        struct Territory {
 
-        var identifier: Swift.String
+            var identifier: Swift.String
 
-        var lines: [Swift.String]
+            var lines: [Swift.String]
+        }
     }
-}
+#endif
