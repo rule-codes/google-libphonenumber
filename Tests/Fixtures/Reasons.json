@@ -1,129 +1,87 @@
 [
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Pattern+Matching.swift match index",
-    "digest": "3b0d89650dc8a000-0a75200fa1f7c7de",
+    "digest": "afff7cb98acf3905-1ca50252d0b221c6",
     "claim": "safe",
     "reason": "The index starts at 0 in match, grows by 1 or by the count that a split or a jump holds, and the loop tests it against program.count before each read. Compiler.choice and Compiler.repeated take each of those counts from the count of an array, so none is negative and none leads past the end of the program.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Pattern+Matching.swift match index",
-    "digest": "10c49a840758ad1a-0a75200fa1f7c7de",
+    "digest": "e9ba393082a05c0f-1ca50252d0b221c6",
     "claim": "safe",
     "reason": "The left side of the same && tests end < digits.count, and Bounds.end is never negative: it starts at 0 and match only adds 1 to it.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Pattern+Matching.swift match index",
-    "digest": "5c2e067c362a1303-0a75200fa1f7c7de",
+    "digest": "9e0a96ed28210955-1ca50252d0b221c6",
     "claim": "safe",
     "reason": "Compiler.group numbers each group with its counter before it adds 1 to it, Pattern.init takes the program and the final counter from one Compiler, and match makes the array with that many places. So the number in an open instruction is below the count.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Pattern+Matching.swift match index",
-    "digest": "2b64a0a2e0b62f19-0a75200fa1f7c7de",
+    "digest": "ac26cb4e61b389d2-1ca50252d0b221c6",
     "claim": "safe",
     "reason": "Compiler.group numbers each group with its counter before it adds 1 to it, Pattern.init takes the program and the final counter from one Compiler, and match makes the array with that many places. So the number in a close instruction is below the count.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Pattern.Bounds.swift rest precondition",
-    "digest": "0c732f2931207100-4d6777822cc641cc",
+    "digest": "6f67806ca7d91a63-7d4b0146422e356c",
     "claim": "safe",
     "reason": "Bounds.end is never negative: it starts at 0 and Pattern.match, the only code that writes it, only adds 1 to it. dropFirst takes a count past the end.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Pattern.Group.swift part precondition",
-    "digest": "3058809157f7615a-0f67af5b7ced15d9",
+    "digest": "68f54bdabfae4d20-504eb29270aa0dab",
     "claim": "safe",
     "reason": "Group.end starts as Int.max, and Pattern.match, the only code that writes it, gives it Bounds.end, which starts at 0 and only grows. prefix takes a count past the end.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Pattern.Group.swift part precondition",
-    "digest": "0cfbd4c3db2b3003-0f67af5b7ced15d9",
+    "digest": "7f01704a17257442-504eb29270aa0dab",
     "claim": "safe",
     "reason": "Pattern.match, the only code that makes a Group, gives start the value of Bounds.end, which starts at 0 and only grows. dropFirst takes a count past the end.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Pattern.swift init precondition",
-    "digest": "99cb38d78df2917a-2436738d53e3e120",
+    "digest": "cfb5c37cb46ec59f-eb4f04037d9b1c81",
     "claim": "safe",
     "reason": "Only Plan.init(encoded:), Description.init(encoded:country:) and Format.init(encoded:) call this, with the patterns of the constant Plan.table. Each of them is written with the digits, \\d, sets, groups, |, ?, {} and $ that Pattern.Compiler reads.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Plan+Encoded.swift init precondition",
-    "digest": "926788a7f43b371a-157b92ecac9e6fa4",
+    "digest": "85e7ed98f9114dab-bf2727e96a0985a6",
     "claim": "safe",
     "reason": "Only Plan.all calls this, with the rows of the constant Plan.table. Each of its 254 rows has a line country= with an assigned code and a line general=.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Plan.Fields.swift next precondition",
-    "digest": "501dd74a428ddc99-e35cb49df9f69ca3",
+    "digest": "501dd74a428ddc99-3702536514cccac5",
     "claim": "safe",
     "reason": "Only Description.init(encoded:country:), which takes 4 fields, and Format.init(encoded:), which takes 6, call this, with lines of the constant Plan.table. Each of its description lines has 4 fields and each format line at least 6.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Plan.swift init index",
-    "digest": "8c097fdba26f3ec5-c7fff3a215a959c4",
+    "digest": "d92ff632ce4ae0bc-81e0e3d25efa9886",
     "claim": "safe",
     "reason": "Region.row gives 0 to 244, one for each case, and all has one plan for each of the 254 rows of the constant Plan.table.",
-    "writer": 10035
-  },
-  {
-    "place": "Sources/Libphonenumber Generator/Generator.open.swift open unseen",
-    "digest": "58125721edfffdb2-5f661de93e8c8211",
-    "claim": "safe",
-    "reason": "Generator.open hands over the path and the mode as strings of Swift, which reach C ended by a zero, and its callers read and write give the modes rb and wb. A file that cannot be opened gives a null pointer, which the guard tests.",
-    "writer": 10035
-  },
-  {
-    "place": "Sources/Libphonenumber Generator/Generator.open.swift read unseen",
-    "digest": "d3e57782b2a98ddc-e0a7d9ae7753a4a6",
-    "claim": "safe",
-    "reason": "The file comes from Generator.open, which gives only a file that was opened, and this defer in read is the one place that closes it.",
-    "writer": 10035
-  },
-  {
-    "place": "Sources/Libphonenumber Generator/Generator.open.swift read unseen",
-    "digest": "ea57cfd6cbd1ff08-e0a7d9ae7753a4a6",
-    "claim": "safe",
-    "reason": "The address and the count are those of one buffer of 65,536 bytes that read makes, and the file comes from Generator.open and is closed only when read ends.",
-    "writer": 10035
-  },
-  {
-    "place": "Sources/Libphonenumber Generator/Generator.open.swift read unseen",
-    "digest": "0599db98dbbc64e6-e0a7d9ae7753a4a6",
-    "claim": "safe",
-    "reason": "The file comes from Generator.open and is still open: the defer in read closes it only when read ends.",
-    "writer": 10035
-  },
-  {
-    "place": "Sources/Libphonenumber Generator/Generator.open.swift write unseen",
-    "digest": "403b389147f3bf54-e0a7d9ae7753a4a6",
-    "claim": "safe",
-    "reason": "The address and the count are those of one array of bytes that write makes, and the file comes from Generator.open and is closed only on the next line.",
-    "writer": 10035
-  },
-  {
-    "place": "Sources/Libphonenumber Generator/Generator.open.swift write unseen",
-    "digest": "ac601a3ffcd41b1a-e0a7d9ae7753a4a6",
-    "claim": "safe",
-    "reason": "The file comes from Generator.open, which gives only a file that was opened, and write closes it here once.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Libphonenumber Generator/main.swift unseen",
-    "digest": "4792cedc63d82e6a-d8be84a290dd1d42",
+    "digest": "c3878b290c9b44f0-74b017ba4163b597",
     "claim": "safe",
     "reason": "exit takes every number as its status, and here gets the constant 1. It ends the program on purpose, after the error was printed.",
-    "writer": 10035
+    "writer": 11708
   },
   {
     "place": "Sources/Google Libphonenumber/Google.Libphonenumber.Number+Format.swift Google.Libphonenumber.Number.uri unrun",
