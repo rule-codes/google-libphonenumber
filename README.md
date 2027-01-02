@@ -13,6 +13,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/google-libphonenumber", branch: "main")`
 - `.product(name: "Google Libphonenumber", package: "google-libphonenumber")`
 
+## Start
+
+A new version of the data is one command, with the file and the version:
+
+- `swift run --traits Generator "Libphonenumber Generator" PhoneNumberMetadata.xml 9.0.46 "Sources/Google Libphonenumber/Generated"`
+
 ## Products
 
 - `Google Libphonenumber` (library)
